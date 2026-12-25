@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block meta_description %}SmartCare – Book hospital appointments online and track your live queue position in real
+time.{% endblock %}
+
+{% block content %}
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <h1>Your Health,<br />Our Priority</h1>
+      <p>Book appointments with top doctors, get a digital token, and track your live queue — all from home.</p>
+
+      <form class="hero-search" action="{{ url_for('hospitals') }}" method="get">
+        <input type="text" name="q" placeholder="Search hospitals or cities..." />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+
+      <!-- Patient and Admin Login Buttons -->
+      <div class="hero-btns">
+        {% if session.get('patient_id') %}
+        <a href="{{ url_for('book_appointment') }}" class="btn btn-white btn-lg">Book Appointment</a>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-white btn-lg">My Dashboard</a>
+        {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-white btn-lg">Patient Registration</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-white btn-lg">Patient Login</a>
+        {% endif %}
+
+        <a href="{{ url_for('admin_login') }}" class="btn btn-white btn-lg">Admin Login</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS STRIP ===== -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number">{{ hospitals|length }}+</div>
+        <div class="stat-label">Partner Hospitals</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">{{ doctors|length }}+</div>
+        <div class="stat-label">Expert Doctors</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Digital Tokens</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">Live</div>
+        <div class="stat-label">Queue Tracking</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="section section-white">
+  <div class="container">
+    <div class="section-header">
+      <h2>How SmartCare Works</h2>
+      <div class="section-divider"></div>
+      <p>Four simple steps to a stress-free hospital visit.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-icon">&#128269;</div>
+        <h3>Find a Doctor</h3>
+        <p>Browse hospitals and search for specialists near you.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-icon">&#128197;</div>
+        <h3>Book an Appointment</h3>
+        <p>Pick your preferred date and available time slot.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-icon">&#127915;</div>
+        <h3>Receive Your Token</h3>
+        <p>Get a unique digital token number instantly after booking.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-icon">&#128247;</div>
+        <h3>Track Live Queue</h3>
+        <p>See your position and estimated wait time — refresh any time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURED HOSPITALS ===== -->
+{% if hospitals %}
+<section class="section section-bg">
+  <div class="container">
+    <div class="section-header">
+      <h2>Featured Hospitals</h2>
+      <div class="section-divider"></div>
+      <p>Trusted healthcare facilities available on SmartCare.</p>
+    </div>
+
+    <div class="grid-4">
+      {% for h in hospitals %}
+      <div class="hospital-card">
+        <div class="card-img-top">&#127973;</div>
+        <div class="card-body">
+          <div class="card-name">{{ h.name }}</div>
+          <div class="card-sub">&#128205; {{ h.city }}</div>
+
+          {% if h.phone %}
+          <div class="card-sub">&#128222; {{ h.phone }}</div>
+          {% endif %}
+
+          <a href="{{ url_for('hospital_details', hospital_id=h.hospital_id) }}"
+            class="btn btn-outline btn-sm mt-2">View Details</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="{{ url_for('hospitals') }}" class="btn btn-primary">View All Hospitals</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ===== FEATURED DOCTORS ===== -->
+{% if doctors %}
+<section class="section section-white">
+  <div class="container">
+    <div class="section-header">
+      <h2>Our Specialist Doctors</h2>
+      <div class="section-divider"></div>
+      <p>Experienced doctors across multiple specializations.</p>
+    </div>
+
+    <div class="grid-3">
+      {% for d in doctors %}
+      <div class="doctor-card">
+        <div class="card-img-top" style="height:100px; font-size:2.5rem;">&#128084;</div>
+        <div class="card-body">
+          <div class="card-name">{{ d.name }}</div>
+          <div class="card-sub">{{ d.specialization }}</div>
+          <div class="card-sub">&#127973; {{ d.hospital_name }}</div>
+
+          {% if d.availability %}
+          <div class="card-sub">&#128197; {{ d.availability }}</div>
+          {% endif %}
+
+          <a href="{{ url_for('doctor_details', doctor_id=d.doctor_id) }}" class="btn btn-outline btn-sm mt-2">View
+            Doctor</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="{{ url_for('doctors') }}" class="btn btn-teal">View All Doctors</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ===== CALL TO ACTION ===== -->
+{% if not session.get('patient_id') %}
+<section class="section"
+  style="background: linear-gradient(135deg, var(--primary), var(--teal)); color:white; text-align:center;">
+  <div class="container">
+    <h2 style="color:white; font-size:2rem;">Ready to Book Your Appointment?</h2>
+    <p style="opacity:0.9; margin:0.75rem 0 1.75rem;">
+      Join SmartCare today — it's free, fast, and paperless.
+    </p>
+    <a href="{{ url_for('register') }}" class="btn btn-white btn-lg">Create Free Account</a>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% block title %}Submit Feedback{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('patient_dashboard') }}">Dashboard</a>
+      <span>&rsaquo;</span> Feedback
+    </div>
+    <h1>&#11088; Patient Feedback</h1>
+    <p>Rate your hospital visit and consultation experience to help us maintain top-tier healthcare quality.</p>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container">
+    <div class="layout-sidebar">
+
+      <!-- Patient Sidebar -->
+      <aside class="sidebar">
+        <nav class="sidebar-nav">
+          <a href="{{ url_for('patient_dashboard') }}">&#128196; Dashboard</a>
+          <a href="{{ url_for('profile') }}">&#128100; My Profile</a>
+          <a href="{{ url_for('appointments') }}">&#128197; Upcoming</a>
+          <a href="{{ url_for('appointment_history') }}">&#128200; History</a>
+          <a href="{{ url_for('feedback') }}" class="active">&#11088; Feedback</a>
+          <a href="{{ url_for('book_appointment') }}">&#43; Book Appointment</a>
+          <a href="{{ url_for('logout') }}" style="color:var(--danger);">&#128682; Logout</a>
+        </nav>
+      </aside>
+
+      <!-- Main Content Area -->
+      <div>
+        {% if appointment and existing_feedback %}
+        <!-- Already Reviewed Specific Appointment -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h2 class="card-title">&#10003; Feedback Already Submitted</h2>
+          </div>
+          <div class="alert alert-info">
+            You have already reviewed this consultation on {{ existing_feedback.created_at.strftime('%d %b %Y') if existing_feedback.created_at else '' }}.
+          </div>
+          <table>
+            <tr>
+              <td class="font-bold" style="width:140px;">Doctor</td>
+              <td>Dr. {{ appointment.doctor_name }}</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Hospital</td>
+              <td>{{ appointment.hospital_name }}</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Consultation Date</td>
+              <td>{{ appointment.appointment_date }} at {{ appointment.appointment_time }}</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Your Rating</td>
+              <td>
+                <div class="stars">
+                  {% for i in range(1, 6) %}
+                  <span class="star {{ 'filled' if i <= existing_feedback.rating else '' }}">&#9733;</span>
+                  {% endfor %}
+                </div>
+                <span class="text-small text-muted font-bold">({{ existing_feedback.rating }}/5)</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="font-bold">Feedback Message</td>
+              <td>{{ existing_feedback.comments or '—' }}</td>
+            </tr>
+          </table>
+          <div class="mt-3">
+            <a href="{{ url_for('feedback') }}" class="btn btn-primary btn-sm">Review Another Visit</a>
+            <a href="{{ url_for('appointment_history') }}" class="btn btn-outline btn-sm">Back to History</a>
+          </div>
+        </div>
+
+        {% else %}
+        <!-- Feedback Form Card -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h2 class="card-title">
+              {% if appointment %}
+                Rate Your Visit with Dr. {{ appointment.doctor_name }}
+              {% else %}
+                Submit New Feedback
+              {% endif %}
+            </h2>
+          </div>
+
+          {% if appointment %}
+            <p class="text-muted text-small mb-3">
+              &#127973; <strong>{{ appointment.hospital_name }}</strong> &bull;
+              &#128084; <strong>Dr. {{ appointment.doctor_name }}</strong> &bull;
+              &#128197; {{ appointment.appointment_date }} at {{ appointment.appointment_time }}
+            </p>
+          {% endif %}
+
+          {% if not appointment and not eligible_appointments %}
+            <div class="empty-state" style="padding:1.5rem 0;">
+              <div class="empty-icon">&#11088;</div>
+              <h3>No Appointments Pending Feedback</h3>
+              <p class="text-muted">
+                Feedback can be submitted for visits that have been completed. Once your doctor marks your consultation as completed, you will be able to submit your rating and comments here.
+              </p>
+              <div class="mt-2" style="display:flex; gap:0.5rem; justify-content:center;">
+                <a href="{{ url_for('appointments') }}" class="btn btn-outline">Upcoming Appointments</a>
+                <a href="{{ url_for('book_appointment') }}" class="btn btn-primary">+ Book Appointment</a>
+              </div>
+            </div>
+
+          {% else %}
+            <form method="POST" action="{{ url_for('feedback', appointment_id=appointment.appointment_id) if appointment else url_for('feedback') }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+
+              {% if appointment %}
+                <input type="hidden" name="appointment_id" value="{{ appointment.appointment_id }}" />
+              {% else %}
+                <div class="form-group">
+                  <label class="form-label" for="appointment_id">Select Consultation to Review *</label>
+                  <select id="appointment_id" name="appointment_id" class="form-control" required autofocus>
+                    <option value="">-- Choose a doctor visit --</option>
+                    {% for a in eligible_appointments %}
+                      <option value="{{ a.appointment_id }}">
+                        Dr. {{ a.doctor_name }} &mdash; {{ a.hospital_name }} ({{ a.appointment_date }} at {{ a.appointment_time }})
+                      </option>
+                    {% endfor %}
+                  </select>
+                  <span class="text-small text-muted">Select the completed hospital visit you wish to rate.</span>
+                </div>
+              {% endif %}
+
+              <div class="form-group">
+                <label class="form-label" for="rating">Rating (1 to 5 Stars) *</label>
+                <select id="rating" name="rating" class="form-control" required>
+                  <option value="">-- Select Star Rating --</option>
+                  <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; 5 Stars - Excellent Experience</option>
+                  <option value="4">&#9733;&#9733;&#9733;&#9733;&#9734; 4 Stars - Very Good</option>
+                  <option value="3">&#9733;&#9733;&#9733;&#9734;&#9734; 3 Stars - Average</option>
+                  <option value="2">&#9733;&#9733;&#9734;&#9734;&#9734; 2 Stars - Below Average</option>
+                  <option value="1">&#9733;&#9734;&#9734;&#9734;&#9734; 1 Star - Poor</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="comments">Feedback Message *</label>
+                <textarea id="comments" name="comments" class="form-control" rows="4" required
+                          placeholder="Share your experience regarding consultation quality, doctor attentiveness, hospital facilities, and queue management..."></textarea>
+                <span class="text-small text-muted">Please provide helpful details about your experience.</span>
+              </div>
+
+              <div class="d-flex gap-1 mt-3">
+                <button type="submit" class="btn btn-primary btn-lg">&#11088; Submit Feedback</button>
+                <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline">Cancel</a>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Submitted Feedback History Table -->
+        {% if my_feedbacks %}
+        <div class="card mt-4">
+          <div class="card-header">
+            <h2 class="card-title">My Submitted Reviews</h2>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hospital &amp; Doctor</th>
+                  <th>Consultation Date</th>
+                  <th>Rating</th>
+                  <th>Feedback Message</th>
+                  <th>Submitted On</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for f in my_feedbacks %}
+                <tr>
+                  <td>
+                    <strong>Dr. {{ f.doctor_name }}</strong><br />
+                    <span class="text-small text-muted">{{ f.hospital_name }}</span>
+                  </td>
+                  <td>{{ f.appointment_date }} at {{ f.appointment_time }}</td>
+                  <td>
+                    <div class="stars">
+                      {% for i in range(1, 6) %}
+                      <span class="star {{ 'filled' if i <= f.rating else '' }}">&#9733;</span>
+                      {% endfor %}
+                    </div>
+                    <span class="text-small text-muted font-bold">({{ f.rating }}/5)</span>
+                  </td>
+                  <td>{{ f.comments or '—' }}</td>
+                  <td>{{ f.created_at.strftime('%d %b %Y') if f.created_at else '—' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

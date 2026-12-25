@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Server Error{% endblock %}
+{% block content %}
+<div class="page-wrapper" style="display:flex; align-items:center; justify-content:center; text-align:center;">
+  <div>
+    <div style="font-size:6rem; color:var(--danger);">500</div>
+    <h1 style="font-size:1.8rem; color:var(--gray-700);">Internal Server Error</h1>
+    <p class="text-muted">Something went wrong on our end. Please try again later.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary mt-2">Go Home</a>
+  </div>
+</div>
+{% endblock %}

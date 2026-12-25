@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed{% endblock %}
+
+{% block content %}
+<div class="page-wrapper" style="display:flex; align-items:center; justify-content:center;">
+  <div style="width:100%; max-width:560px;">
+
+    <div class="text-center mb-3">
+      <div style="font-size:4rem; color:var(--success);">&#10004;</div>
+      <h1 style="font-size:1.8rem; color:var(--success);">Appointment Confirmed!</h1>
+      <p class="text-muted">Your appointment has been booked successfully.</p>
+    </div>
+
+    <div class="card">
+      <div class="token-card mb-3">
+        <div class="token-label">Your Token Number</div>
+        <div class="token-number">#{{ appointment.token_number }}</div>
+        <div class="token-label">{{ appointment.token_status }}</div>
+      </div>
+
+      <table>
+        <tbody>
+          <tr>
+            <td class="font-bold" style="width:40%;">&#127973; Hospital</td>
+            <td>{{ appointment.hospital_name }}</td>
+          </tr>
+          <tr>
+            <td class="font-bold">&#128084; Doctor</td>
+            <td>{{ appointment.doctor_name }}</td>
+          </tr>
+          <tr>
+            <td class="font-bold">&#127979; Specialization</td>
+            <td>{{ appointment.specialization }}</td>
+          </tr>
+          <tr>
+            <td class="font-bold">&#128197; Date</td>
+            <td>{{ appointment.appointment_date }}</td>
+          </tr>
+          <tr>
+            <td class="font-bold">&#128336; Time</td>
+            <td>{{ appointment.appointment_time }}</td>
+          </tr>
+          {% if appointment.reason %}
+          <tr>
+            <td class="font-bold">&#128221; Reason</td>
+            <td>{{ appointment.reason }}</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td class="font-bold">&#128200; Status</td>
+            <td><span class="badge badge-info">{{ appointment.status }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="d-flex gap-1 mt-3" style="justify-content:center; flex-wrap:wrap;">
+        <a href="{{ url_for('queue', appointment_id=appointment.appointment_id) }}"
+           class="btn btn-primary">&#128247; Track Live Queue</a>
+        <a href="{{ url_for('token', appointment_id=appointment.appointment_id) }}"
+           class="btn btn-teal">&#127915; View Token</a>
+        <a href="{{ url_for('patient_dashboard') }}"
+           class="btn btn-outline">&#128196; Dashboard</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

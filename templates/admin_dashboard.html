@@ -1,0 +1,123 @@
+{% extends 'admin_base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div style="margin-bottom:1.5rem;">
+    <h1 style="font-size:1.6rem;">&#128202; Admin Dashboard</h1>
+    <p class="text-muted">Welcome, {{ session.get('admin_name') }}! Here's an overview of SmartCare.</p>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stat-cards mb-4">
+    <div class="stat-card">
+      <div class="stat-card-icon icon-blue">&#128101;</div>
+      <div>
+        <div class="stat-card-value">{{ stats.patients }}</div>
+        <div class="stat-card-label">Registered Patients</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon icon-teal">&#127973;</div>
+      <div>
+        <div class="stat-card-value">{{ stats.hospitals }}</div>
+        <div class="stat-card-label">Hospitals</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon icon-green">&#128084;</div>
+      <div>
+        <div class="stat-card-value">{{ stats.doctors }}</div>
+        <div class="stat-card-label">Doctors</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon icon-orange">&#128197;</div>
+      <div>
+        <div class="stat-card-value">{{ stats.appointments }}</div>
+        <div class="stat-card-label">Total Appointments</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon icon-red">&#127915;</div>
+      <div>
+        <div class="stat-card-value">{{ stats.waiting }}</div>
+        <div class="stat-card-label">Queue (Waiting)</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon icon-purple">&#11088;</div>
+      <div>
+        <div class="stat-card-value">&#128293;</div>
+        <div class="stat-card-label">Manage Feedback</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="grid-4 mb-4">
+    <a href="{{ url_for('manage_hospitals') }}" class="card text-center" style="text-decoration:none; cursor:pointer;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">&#127973;</div>
+      <div class="font-bold">Hospitals</div>
+    </a>
+    <a href="{{ url_for('manage_departments') }}" class="card text-center" style="text-decoration:none;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">&#127970;</div>
+      <div class="font-bold">Departments</div>
+    </a>
+    <a href="{{ url_for('manage_doctors') }}" class="card text-center" style="text-decoration:none;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">&#128084;</div>
+      <div class="font-bold">Doctors</div>
+    </a>
+    <a href="{{ url_for('manage_appointments') }}" class="card text-center" style="text-decoration:none;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">&#128197;</div>
+      <div class="font-bold">Appointments</div>
+    </a>
+    <a href="{{ url_for('manage_queue') }}" class="card text-center" style="text-decoration:none;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">&#128247;</div>
+      <div class="font-bold">Queue</div>
+    </a>
+    <a href="{{ url_for('manage_feedback') }}" class="card text-center" style="text-decoration:none;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">&#11088;</div>
+      <div class="font-bold">Feedback</div>
+    </a>
+  </div>
+
+  <!-- Recent Feedback -->
+  {% if recent_feedback %}
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Recent Patient Feedback</h2></div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Hospital</th>
+            <th>Rating</th>
+            <th>Comments</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in recent_feedback %}
+          <tr>
+            <td>{{ f.patient_name }}</td>
+            <td>{{ f.hospital_name }}</td>
+            <td>
+              <div class="stars">
+                {% for i in range(1, 6) %}
+                <span class="star {{ 'filled' if i <= f.rating else '' }}">&#9733;</span>
+                {% endfor %}
+              </div>
+            </td>
+            <td>{{ (f.comments[:60] + '…') if f.comments and f.comments|length > 60 else (f.comments or '—') }}</td>
+            <td>{{ f.created_at.strftime('%d %b %Y') if f.created_at else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <a href="{{ url_for('manage_feedback') }}" class="btn btn-outline btn-sm mt-2">View All Feedback</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

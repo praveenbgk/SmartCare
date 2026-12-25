@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}Hospital Live Queue — {{ info.hospital_name }}{% endblock %}
+
+{% block extra_head %}
+<!-- Pure HTML auto-refresh every 5 seconds (Strictly No JavaScript) -->
+<meta http-equiv="refresh" content="5" />
+{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('patient_dashboard') }}">Dashboard</a>
+      <span>&rsaquo;</span>
+      <a href="{{ url_for('appointments') }}">Appointments</a>
+      <span>&rsaquo;</span> Live Queue
+    </div>
+    <h1>&#128247; Hospital Live Queue Tracking</h1>
+    <p>Hospital-wise common live queue for <strong>{{ info.hospital_name }}</strong> on <strong>{{ info.appointment_date }}</strong>.</p>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container" style="max-width:760px;">
+
+    <!-- User's Token Hero Card -->
+    <div class="token-card mb-3" style="margin-bottom:1.5rem; text-align:center; padding:1.5rem;">
+      <div class="token-label" style="font-size:1rem; opacity:0.9;">
+        &#127973; {{ info.hospital_name }} &bull; &#128084; {{ info.doctor_name }}
+      </div>
+      <div class="token-number" style="font-size:3.25rem; font-weight:800; margin:0.4rem 0;">
+        Token #{{ info.token_number }}
+      </div>
+      <div class="token-label" style="font-size:1rem;">
+        <span class="badge {% if info.queue_status == 'Serving' %}badge-info{% elif info.queue_status == 'Waiting' %}badge-warning{% elif info.queue_status == 'Completed' %}badge-success{% else %}badge-danger{% endif %}">
+          {{ info.queue_status }}
+        </span>
+        &nbsp;&bull;&nbsp; Your Appointment: {{ info.appointment_time }}
+      </div>
+    </div>
+
+    <!-- Live Queue Summary Stats -->
+    <div class="queue-info-grid mb-3" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+      <div class="queue-stat card" style="text-align:center; padding:1.25rem;">
+        <div class="queue-stat-value" style="font-size:2rem; font-weight:700; color:var(--primary, #0284c7);">
+          {% if current_token %}Token #{{ current_token }}{% else %}&mdash;{% endif %}
+        </div>
+        <div class="queue-stat-label text-muted text-small">Currently Consulting</div>
+      </div>
+      <div class="queue-stat card" style="text-align:center; padding:1.25rem;">
+        <div class="queue-stat-value" style="font-size:2rem; font-weight:700; color:var(--warning, #eab308);">
+          {{ ahead }}
+        </div>
+        <div class="queue-stat-label text-muted text-small">Tokens Ahead of You</div>
+      </div>
+      <div class="queue-stat card" style="text-align:center; padding:1.25rem;">
+        <div class="queue-stat-value" style="font-size:2rem; font-weight:700; color:var(--success, #10b981);">
+          {{ estimated_wait }} min
+        </div>
+        <div class="queue-stat-label text-muted text-small">Estimated Wait Time</div>
+      </div>
+    </div>
+
+    <!-- Dynamic Status Banner for Current Patient -->
+    <div>
+      {% if info.queue_status == 'Serving' %}
+      <div class="alert alert-success mb-3" style="padding:1rem 1.25rem; border-left:4px solid #10b981;">
+        &#127383; <strong>It's your turn!</strong> Token #{{ info.token_number }} is currently consulting. Please proceed to the doctor's room.
+      </div>
+      {% elif info.queue_status == 'Waiting' and ahead == 0 and current_token %}
+      <div class="alert alert-warning mb-3" style="padding:1rem 1.25rem; border-left:4px solid #f59e0b;">
+        &#128276; <strong>You are next in queue!</strong> Please be ready near the consultation room.
+      </div>
+      {% elif info.queue_status == 'Waiting' and ahead <= 2 %}
+      <div class="alert alert-warning mb-3" style="padding:1rem 1.25rem; border-left:4px solid #f59e0b;">
+        &#128276; <strong>Almost your turn!</strong> Only {{ ahead }} token(s) ahead of you.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Hospital-wise Common Live Queue Table -->
+    <div class="card mb-3" style="padding:0; overflow:hidden;">
+      <div class="card-header d-flex justify-between align-center" style="padding:1rem 1.25rem; border-bottom:1px solid var(--gray-100, #e2e8f0); background:var(--gray-50, #f8fafc);">
+        <h2 class="card-title" style="margin:0; font-size:1.1rem; display:flex; align-items:center; gap:0.5rem;">
+          <span>&#128203; Hospital Common Live Queue</span>
+        </h2>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span class="badge badge-success" style="font-size:0.75rem; display:inline-flex; align-items:center; gap:0.35rem;">
+            <span style="display:inline-block; width:8px; height:8px; background:#fff; border-radius:50%; animation: pulse 1.5s infinite;"></span>
+            Live (HTML 5s Auto-Refresh)
+          </span>
+          <a href="{{ url_for('queue', appointment_id=info.appointment_id) }}" class="btn btn-outline btn-sm" title="Refresh now">
+            &#128260; Refresh
+          </a>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table style="width:100%; margin:0;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="width:25%;">Token</th>
+              <th style="width:45%;">Description</th>
+              <th style="width:30%;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if hospital_queue %}
+              {% for item in hospital_queue %}
+              <tr class="{% if item.is_mine %}highlight-token-row{% endif %}"
+                  style="{% if item.is_mine %}background:#e0f2fe; font-weight:600; border-left:4px solid #0284c7;{% endif %}">
+                <td>
+                  <strong>Token {{ item.token_number }}</strong>
+                  {% if item.is_mine %}
+                    <span class="badge badge-primary" style="font-size:0.72rem; margin-left:0.3rem;">Your Token</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if item.is_mine %}
+                    <span style="color:#0369a1;">&#9733; {{ item.description }}</span>
+                  {% else %}
+                    {{ item.description }}
+                  {% endif %}
+                </td>
+                <td>
+                  {% if item.status == 'Serving' %}
+                    <span class="badge badge-info">&#9654; Serving</span>
+                  {% elif item.status == 'Waiting' %}
+                    <span class="badge badge-warning">Waiting</span>
+                  {% elif item.status == 'Completed' %}
+                    <span class="badge badge-success">&#10003; Completed</span>
+                  {% else %}
+                    <span class="badge badge-danger">Cancelled</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="3" class="text-center text-muted" style="padding:2rem;">
+                  No appointments or tokens in the queue for this hospital on this date yet.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Privacy Notice & Action Buttons -->
+    <div class="card" style="padding:1.25rem;">
+      <p class="text-muted text-small" style="margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+        <span>&#128274;</span>
+        <span><strong>Patient Privacy Protected:</strong> Only token numbers, queue sequence, and consultation statuses are displayed. Personal patient details are never shown to other users.</span>
+      </p>
+
+      <div class="d-flex gap-1" style="flex-wrap:wrap;">
+        <a href="{{ url_for('queue', appointment_id=info.appointment_id) }}" class="btn btn-primary">&#128260; Refresh Now</a>
+        <a href="{{ url_for('token', appointment_id=info.appointment_id) }}" class="btn btn-outline">&#127915; View Printable Token</a>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline">&#128196; Back to Dashboard</a>
+        <a href="{{ url_for('appointments') }}" class="btn btn-outline">&#128197; My Appointments</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+@keyframes pulse {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.8; }
+}
+.highlight-token-row td {
+  background-color: #e0f2fe !important;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Appointment History{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('patient_dashboard') }}">Dashboard</a>
+      <span>&rsaquo;</span> Appointment History
+    </div>
+    <h1>&#128200; Appointment History</h1>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container">
+    <div class="layout-sidebar">
+      <aside class="sidebar">
+        <nav class="sidebar-nav">
+          <a href="{{ url_for('patient_dashboard') }}">&#128196; Dashboard</a>
+          <a href="{{ url_for('profile') }}">&#128100; My Profile</a>
+          <a href="{{ url_for('appointments') }}">&#128197; Upcoming</a>
+          <a href="{{ url_for('appointment_history') }}" class="active">&#128200; History</a>
+          <a href="{{ url_for('feedback') }}">&#11088; Feedback</a>
+          <a href="{{ url_for('book_appointment') }}">&#43; Book Appointment</a>
+          <a href="{{ url_for('logout') }}" style="color:var(--danger);">&#128682; Logout</a>
+        </nav>
+      </aside>
+
+      <div>
+        {% if appointments %}
+        <div class="table-wrapper card" style="padding:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>Doctor</th>
+                <th>Hospital</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Token</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in appointments %}
+              <tr>
+                <td><strong>{{ a.doctor_name }}</strong></td>
+                <td>{{ a.hospital_name }}</td>
+                <td>{{ a.appointment_date }}</td>
+                <td>{{ a.appointment_time }}</td>
+                <td>
+                  {% if a.token_number %}
+                  <span class="badge badge-primary">#{{ a.token_number }}</span>
+                  {% else %}—{% endif %}
+                </td>
+                <td>
+                  {% if a.status == 'Scheduled' %}<span class="badge badge-info">Scheduled</span>
+                  {% elif a.status == 'Completed' %}<span class="badge badge-success">Completed</span>
+                  {% else %}<span class="badge badge-danger">Cancelled</span>{% endif %}
+                </td>
+                <td>
+                  <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+                    {% if a.token_number %}
+                    <a href="{{ url_for('token', appointment_id=a.appointment_id) }}"
+                      class="btn btn-outline btn-sm">Token</a>
+                    {% endif %}
+                    {% if a.status == 'Completed' and not a.feedback_id %}
+                    <a href="{{ url_for('feedback', appointment_id=a.appointment_id) }}"
+                      class="btn btn-teal btn-sm">Feedback</a>
+                    {% elif a.feedback_id %}
+                    <span class="badge badge-success" style="padding:0.35rem 0.7rem;">&#10003; Reviewed</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">&#128200;</div>
+          <h3>No appointment history</h3>
+          <p><a href="{{ url_for('book_appointment') }}">Book your first appointment</a></p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Admin{% endblock %} — SmartCare Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body style="background: var(--gray-100);">
+
+<!-- Admin Nav -->
+<nav class="admin-nav">
+  <div class="container admin-nav-inner">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-brand" style="text-decoration:none;">
+      &#x2665; SmartCare <span style="font-size:0.8rem; color:var(--teal); font-weight:500; margin-left:0.4rem;">Admin</span>
+    </a>
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link">Dashboard</a>
+    <a href="{{ url_for('manage_hospitals') }}" class="admin-nav-link">Hospitals</a>
+    <a href="{{ url_for('manage_departments') }}" class="admin-nav-link">Departments</a>
+    <a href="{{ url_for('manage_doctors') }}" class="admin-nav-link">Doctors</a>
+    <a href="{{ url_for('manage_appointments') }}" class="admin-nav-link">Appointments</a>
+    <a href="{{ url_for('manage_queue') }}" class="admin-nav-link">Queue</a>
+    <a href="{{ url_for('manage_feedback') }}" class="admin-nav-link">Feedback</a>
+    <a href="{{ url_for('admin_logout') }}" class="admin-nav-link" style="margin-left:auto; color:#f87171;">Logout</a>
+  </div>
+</nav>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container" style="margin-top:1rem;">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+          {% if category == 'success' %}&#10003;{% elif category == 'danger' %}&#9888;{% else %}&#8505;{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main style="padding: 1.75rem 0 3rem;">
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

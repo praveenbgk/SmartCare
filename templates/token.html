@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}My Token{% endblock %}
+
+{% block content %}
+<div class="page-wrapper" style="display:flex; align-items:center; justify-content:center;">
+  <div style="width:100%; max-width:500px;">
+    <div class="card">
+      <div class="token-card mb-3">
+        <div class="token-label">Your Token Number</div>
+        <div class="token-number">#{{ info.token_number }}</div>
+        <div class="token-label">{{ info.token_status }}</div>
+      </div>
+
+      <table>
+        <tbody>
+          <tr><td class="font-bold" style="width:40%;">&#127973; Hospital</td><td>{{ info.hospital_name }}</td></tr>
+          <tr><td class="font-bold">&#128084; Doctor</td><td>{{ info.doctor_name }}</td></tr>
+          <tr><td class="font-bold">&#127979; Specialization</td><td>{{ info.specialization }}</td></tr>
+          <tr><td class="font-bold">&#128197; Date</td><td>{{ info.appointment_date }}</td></tr>
+          <tr><td class="font-bold">&#128336; Time</td><td>{{ info.appointment_time }}</td></tr>
+          <tr><td class="font-bold">&#128200; Appt. Status</td>
+              <td>
+                {% if info.status == 'Scheduled' %}<span class="badge badge-info">Scheduled</span>
+                {% elif info.status == 'Completed' %}<span class="badge badge-success">Completed</span>
+                {% else %}<span class="badge badge-danger">Cancelled</span>{% endif %}
+              </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="d-flex gap-1 mt-3" style="justify-content:center;">
+        <a href="{{ url_for('queue', appointment_id=info.appointment_id) }}"
+           class="btn btn-primary">&#128247; Track Queue</a>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline">Dashboard</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

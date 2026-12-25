@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Doctors{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <h1>&#128084; Find a Doctor</h1>
+    <p>Search by name, specialization, hospital, or department.</p>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container">
+
+    <!-- Filters -->
+    <form method="get" action="{{ url_for('doctors') }}" class="card mb-3"
+          style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
+      <div class="form-group" style="flex:2; min-width:180px; margin:0;">
+        <label class="form-label">Search</label>
+        <input type="text" name="q" class="form-control"
+               placeholder="Name or specialization..." value="{{ search }}" />
+      </div>
+      <div class="form-group" style="flex:1; min-width:150px; margin:0;">
+        <label class="form-label">Hospital</label>
+        <select name="hospital_id" class="form-control">
+          <option value="">All Hospitals</option>
+          {% for h in hospitals %}
+          <option value="{{ h.hospital_id }}" {% if sel_hospital == h.hospital_id|string %}selected{% endif %}>
+            {{ h.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="flex:1; min-width:150px; margin:0;">
+        <label class="form-label">Department</label>
+        <select name="department_id" class="form-control">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+          <option value="{{ d.department_id }}" {% if sel_dept == d.department_id|string %}selected{% endif %}>
+            {{ d.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ url_for('doctors') }}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+
+    {% if doctors %}
+    <div class="grid-3">
+      {% for d in doctors %}
+      <div class="doctor-card">
+        <div class="card-img-top" style="height:100px; font-size:2.5rem;">&#128084;</div>
+        <div class="card-body">
+          <div class="card-name">{{ d.name }}</div>
+          <div class="card-sub">{{ d.specialization }}</div>
+          <div class="card-sub">&#127973; {{ d.hospital_name }}</div>
+          <div class="card-sub">&#127970; {{ d.dept_name }}</div>
+          {% if d.availability %}<div class="card-sub">&#128197; {{ d.availability }}</div>{% endif %}
+          <div class="card-sub">&#128336; {{ d.consultation_start }} – {{ d.consultation_end }}</div>
+          <div style="margin-top:0.4rem;">
+            {% if d.is_available %}
+              <span class="badge badge-success">&#10003; Available</span>
+            {% else %}
+              <span class="badge badge-danger">&#10007; Unavailable</span>
+            {% endif %}
+          </div>
+          <div style="display:flex; gap:0.5rem; margin-top:0.75rem; flex-wrap:wrap;">
+            <a href="{{ url_for('doctor_details', doctor_id=d.doctor_id) }}"
+               class="btn btn-outline btn-sm">Details</a>
+            {% if session.get('patient_id') %}
+              {% if d.is_available %}
+                <a href="{{ url_for('book_appointment') }}?doctor_id={{ d.doctor_id }}"
+                   class="btn btn-primary btn-sm">Book</a>
+              {% else %}
+                <button class="btn btn-outline btn-sm" disabled style="opacity:0.6; cursor:not-allowed;" title="Doctor is currently unavailable">Unavailable</button>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">&#128084;</div>
+        <h3>No doctors found</h3>
+        <p>Try adjusting your search or filters.</p>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

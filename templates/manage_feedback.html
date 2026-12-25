@@ -1,0 +1,56 @@
+{% extends 'admin_base.html' %}
+{% block title %}Manage Feedback{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 style="font-size:1.5rem; margin-bottom:1.5rem;">&#11088; Manage Feedback</h1>
+
+  {% if feedback %}
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Patient</th>
+            <th>Hospital</th>
+            <th>Rating</th>
+            <th>Comments</th>
+            <th>Date</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in feedback %}
+          <tr>
+            <td>{{ f.feedback_id }}</td>
+            <td>{{ f.patient_name }}</td>
+            <td>{{ f.hospital_name }}</td>
+            <td>
+              <div class="stars">
+                {% for i in range(1, 6) %}
+                <span class="star {{ 'filled' if i <= f.rating else '' }}">&#9733;</span>
+                {% endfor %}
+              </div>
+              <span class="text-small text-muted">({{ f.rating }}/5)</span>
+            </td>
+            <td>{{ (f.comments[:80] + '…') if f.comments and f.comments|length > 80 else (f.comments or '—') }}</td>
+            <td>{{ f.created_at.strftime('%d %b %Y') if f.created_at else '—' }}</td>
+            <td>
+              <a href="{{ url_for('delete_feedback', feedback_id=f.feedback_id) }}"
+                 class="btn btn-danger btn-sm">Delete</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+    <div class="empty-state card">
+      <div class="empty-icon">&#11088;</div>
+      <h3>No feedback submitted yet</h3>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

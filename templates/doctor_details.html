@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ doctor.name }}{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('doctors') }}">Doctors</a>
+      <span>&rsaquo;</span> {{ doctor.name }}
+    </div>
+    <h1>&#128084; {{ doctor.name }}</h1>
+    <p>{{ doctor.specialization }}</p>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container" style="max-width:700px;">
+    <div class="card">
+      <table>
+        <tbody>
+          <tr><td class="font-bold" style="width:38%;">&#127973; Hospital</td><td>{{ doctor.hospital_name }}</td></tr>
+          <tr><td class="font-bold">&#127970; Department</td><td>{{ doctor.dept_name }}</td></tr>
+          <tr><td class="font-bold">&#127979; Specialization</td><td>{{ doctor.specialization }}</td></tr>
+          {% if doctor.phone %}
+          <tr><td class="font-bold">&#128222; Phone</td><td>{{ doctor.phone }}</td></tr>
+          {% endif %}
+          {% if doctor.availability %}
+          <tr><td class="font-bold">&#128197; Availability</td><td>{{ doctor.availability }}</td></tr>
+          {% endif %}
+          <tr><td class="font-bold">&#128336; Consultation Hours</td>
+              <td>{{ doctor.consultation_start }} – {{ doctor.consultation_end }}</td></tr>
+          <tr><td class="font-bold">&#9201; Slot Duration</td><td>{{ doctor.slot_duration }} minutes</td></tr>
+          <tr>
+            <td class="font-bold">&#128712; Current Status</td>
+            <td>
+              {% if doctor.is_available %}
+                <span class="badge badge-success">&#10003; Available for Appointments</span>
+              {% else %}
+                <span class="badge badge-danger">&#10007; Currently Unavailable</span>
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="d-flex gap-1 mt-3">
+        {% if session.get('patient_id') %}
+          {% if doctor.is_available %}
+            <a href="{{ url_for('book_appointment') }}?doctor_id={{ doctor.doctor_id }}"
+               class="btn btn-primary btn-lg">&#128197; Book Appointment</a>
+          {% else %}
+            <button class="btn btn-primary btn-lg" disabled style="opacity:0.6; cursor:not-allowed;">Doctor Currently Unavailable</button>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">Login to Book</a>
+        {% endif %}
+        <a href="{{ url_for('doctors') }}" class="btn btn-outline">&#8592; Back to Doctors</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

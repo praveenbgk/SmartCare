@@ -1,0 +1,149 @@
+{% extends 'admin_base.html' %}
+{% block title %}Manage Hospital Live Queue{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-between align-center mb-3" style="flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1 style="font-size:1.6rem; margin:0;">&#128247; Manage Hospital Live Queue</h1>
+      <p class="text-muted" style="margin:0.25rem 0 0 0;">
+        Control daily common queue per hospital. Completing a serving token automatically advances the next eligible
+        waiting token.
+      </p>
+    </div>
+  </div>
+
+  <!-- Queue Filter Bar -->
+  <form method="GET" action="{{ url_for('manage_queue') }}" class="card mb-3"
+    style="padding:1rem 1.25rem; display:flex; gap:1rem; flex-wrap:wrap; align-items:flex-end;">
+    <div class="form-group" style="flex:2; min-width:200px; margin:0;">
+      <label class="form-label">Filter by Hospital</label>
+      <select name="hospital_id" class="form-control">
+        <option value="">-- All Hospitals --</option>
+        {% for h in hospitals %}
+        <option value="{{ h.hospital_id }}" {% if sel_hospital==h.hospital_id|string %}selected{% endif %}>
+          {{ h.name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="flex:1; min-width:160px; margin:0;">
+      <label class="form-label">Filter by Date</label>
+      <input type="date" name="queue_date" class="form-control" value="{{ sel_date or '' }}" />
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{{ url_for('manage_queue') }}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+
+  {% if queue %}
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr style="background:#f8fafc;">
+            <th style="width:10%;">Token #</th>
+            <th style="width:16%;">Patient</th>
+            <th style="width:16%;">Doctor</th>
+            <th style="width:18%;">Hospital</th>
+            <th style="width:12%;">Date & Time</th>
+            <th style="width:12%;">Status</th>
+            <th style="width:16%;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in queue %}
+          <tr
+            class="{% if q.queue_status == 'Serving' %}queue-row-serving{% elif q.queue_status == 'Waiting' %}queue-row-waiting{% else %}queue-row-other{% endif %}">
+            <td>
+              <strong style="font-size:1.1rem; color:var(--primary, #0296c7);">
+                Token #{{ q.token_number }}
+              </strong>
+            </td>
+            <td>{{ q.patient_name }}</td>
+            <td>{{ q.doctor_name }}</td>
+            <td>{{ q.hospital_name }}</td>
+            <td>
+              <div>&#128197; {{ q.queue_date }}</div>
+              <div class="text-muted text-small">&#128336; {{ q.appointment_time }}</div>
+            </td>
+            <td>
+              {% if q.queue_status == 'Waiting' %}
+              <span class="badge badge-warning">Waiting</span>
+              {% elif q.queue_status == 'Serving' %}
+              <span class="badge badge-info">&#9654; Serving</span>
+              {% elif q.queue_status == 'Completed' %}
+              <span class="badge badge-success">&#10003; Completed</span>
+              {% else %}
+              <span class="badge badge-danger">Cancelled</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+                {% if q.queue_status == 'Waiting' %}
+                <form method="POST" action="{{ url_for('queue_start_serving', queue_id=q.queue_id) }}"
+                  style="display:inline;">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-primary btn-sm" title="Start serving this token">
+                    &#9654; Start Serving
+                  </button>
+                </form>
+                {% elif q.queue_status == 'Serving' %}
+                <form method="POST" action="{{ url_for('queue_complete', queue_id=q.queue_id) }}"
+                  style="display:inline;">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-success btn-sm"
+                    title="Complete this token and auto-advance next in queue">
+                    &#10003; Complete
+                  </button>
+                </form>
+                {% endif %}
+
+                <!-- Optional manual dropdown for edge-case overrides -->
+                <form method="POST" action="{{ url_for('update_queue_status', queue_id=q.queue_id) }}"
+                  style="display:inline-flex; gap:0.2rem; align-items:center;">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+                  <select name="queue_status" class="form-control"
+                    style="width:auto; padding:0.25rem 0.4rem; font-size:0.75rem;" title="Change status manually">
+                    <option value="Waiting" {% if q.queue_status=='Waiting' %}selected{% endif %}>Waiting</option>
+                    <option value="Serving" {% if q.queue_status=='Serving' %}selected{% endif %}>Serving</option>
+                    <option value="Completed" {% if q.queue_status=='Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Cancelled" {% if q.queue_status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                  </select>
+                  <button type="submit" class="btn btn-outline btn-sm" style="padding:0.2rem 0.45rem;"
+                    title="Save status">&#10003;</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state card" style="text-align:center; padding:3rem 1rem;">
+    <div class="empty-icon" style="font-size:3rem; margin-bottom:0.75rem;">&#128247;</div>
+    <h3>No queue entries found</h3>
+    <p class="text-muted">No appointments match the selected hospital or date filter.</p>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .queue-row-serving {
+    background-color: #f0fdf4;
+    font-weight: 600;
+    border-left: 4px solid #10b981;
+  }
+
+  .queue-row-waiting {
+    background-color: #ffffff;
+  }
+
+  .queue-row-other {
+    opacity: 0.85;
+  }
+</style>
+{% endblock %}

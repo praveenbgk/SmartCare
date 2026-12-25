@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Upcoming Appointments{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('patient_dashboard') }}">Dashboard</a>
+      <span>&rsaquo;</span> Upcoming Appointments
+    </div>
+    <h1>&#128197; Upcoming Appointments</h1>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container">
+    <div class="layout-sidebar">
+      <aside class="sidebar">
+        <nav class="sidebar-nav">
+          <a href="{{ url_for('patient_dashboard') }}">&#128196; Dashboard</a>
+          <a href="{{ url_for('profile') }}">&#128100; My Profile</a>
+          <a href="{{ url_for('appointments') }}" class="active">&#128197; Upcoming</a>
+          <a href="{{ url_for('appointment_history') }}">&#128200; History</a>
+          <a href="{{ url_for('feedback') }}">&#11088; Feedback</a>
+          <a href="{{ url_for('book_appointment') }}">&#43; Book Appointment</a>
+          <a href="{{ url_for('logout') }}" style="color:var(--danger);">&#128682; Logout</a>
+        </nav>
+      </aside>
+
+      <div>
+        <div class="d-flex justify-between align-center mb-3">
+          <h2 style="font-size:1.1rem; font-weight:700; color:var(--gray-800);">Scheduled &amp; Active</h2>
+          <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-sm">+ New Appointment</a>
+        </div>
+
+        {% if appointments %}
+          {% for a in appointments %}
+          <div class="appt-card">
+            <div class="appt-info">
+              <h3>{{ a.doctor_name }}</h3>
+              <p>&#127973; {{ a.hospital_name }}</p>
+              <p>&#128197; {{ a.appointment_date }} &nbsp;&#8226;&nbsp; &#128336; {{ a.appointment_time }}</p>
+              {% if a.token_number %}
+              <p>&#127915; Token #{{ a.token_number }}
+                 <span class="badge badge-info" style="margin-left:0.5rem;">{{ a.token_status }}</span>
+              </p>
+              {% endif %}
+            </div>
+            <div class="appt-actions">
+              {% if a.token_number %}
+              <a href="{{ url_for('queue', appointment_id=a.appointment_id) }}"
+                 class="btn btn-teal btn-sm">Live Queue</a>
+              <a href="{{ url_for('token', appointment_id=a.appointment_id) }}"
+                 class="btn btn-outline btn-sm">Token</a>
+              {% endif %}
+              <!-- Cancel with Pure HTML Confirmation Page -->
+              <a href="{{ url_for('cancel_appointment', appointment_id=a.appointment_id) }}"
+                 class="btn btn-danger btn-sm">Cancel</a>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">&#128197;</div>
+            <h3>No upcoming appointments</h3>
+            <p><a href="{{ url_for('book_appointment') }}">Book your first appointment now</a></p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{% block meta_description %}SmartCare – Book hospital appointments online and track your live queue position.{% endblock %}" />
+  <title>{% block title %}SmartCare{% endblock %} | Online Hospital Appointment & Queue Tracking</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ========== NAVIGATION ========== -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="{{ url_for('index') }}" class="navbar-brand">
+      <div class="brand-icon">&#x2665;</div>
+      SmartCare
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+      <li><a href="{{ url_for('hospitals') }}" class="nav-link">Hospitals</a></li>
+      <li><a href="{{ url_for('doctors') }}" class="nav-link">Doctors</a></li>
+      {% if session.get('patient_id') %}
+        <li><a href="{{ url_for('patient_dashboard') }}" class="nav-link">Dashboard</a></li>
+        <li><a href="{{ url_for('appointments') }}" class="nav-link">Appointments</a></li>
+        <li><a href="{{ url_for('feedback') }}" class="nav-link">Feedback</a></li>
+        <li><a href="{{ url_for('book_appointment') }}" class="nav-btn">Book Appointment</a></li>
+        <li><a href="{{ url_for('logout') }}" class="nav-link">Logout</a></li>
+      {% else %}
+        <li><a href="{{ url_for('login') }}" class="nav-btn-outline">Login</a></li>
+        <li><a href="{{ url_for('register') }}" class="nav-btn">Register</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+<!-- ========== FLASH MESSAGES ========== -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container flash-messages">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+          {% if category == 'success' %}&#10003;{% elif category == 'danger' %}&#9888;{% elif category == 'warning' %}&#9888;{% else %}&#8505;{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ========== MAIN CONTENT ========== -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-brand">&#x2665; SmartCare</div>
+      <div style="margin-top:0.3rem;">&copy; {{ 2025 }} SmartCare. All rights reserved.</div>
+    </div>
+    <div class="footer-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('hospitals') }}">Hospitals</a>
+      <a href="{{ url_for('doctors') }}">Doctors</a>
+      {% if session.get('patient_id') %}
+        <a href="{{ url_for('feedback') }}">Feedback</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

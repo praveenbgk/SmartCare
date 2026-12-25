@@ -1,0 +1,148 @@
+{% extends 'admin_base.html' %}
+{% block title %}Manage Doctors{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 style="font-size:1.5rem; margin-bottom:1.5rem;">&#128084; Manage Doctors & Availability</h1>
+
+  <div class="grid-2" style="align-items:start;">
+
+    <!-- Add Doctor Form -->
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Add New Doctor</h2></div>
+      <form method="POST" action="{{ url_for('add_doctor') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label class="form-label">Doctor Name *</label>
+          <input type="text" name="name" class="form-control" required placeholder="Dr. Full Name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Specialization *</label>
+          <input type="text" name="specialization" class="form-control" required placeholder="e.g. Cardiologist" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Hospital *</label>
+            <select name="hospital_id" class="form-control" required>
+              <option value="">-- Hospital --</option>
+              {% for h in hospitals %}
+              <option value="{{ h.hospital_id }}">{{ h.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department *</label>
+            <select name="department_id" class="form-control" required>
+              <option value="">-- Department --</option>
+              {% for d in departments %}
+              <option value="{{ d.department_id }}">{{ d.hospital_name }} – {{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-control" placeholder="Doctor contact" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Working Days</label>
+            <input type="text" name="availability" class="form-control"
+                   placeholder="e.g. Mon,Wed,Fri" />
+            <p class="form-hint">Comma-separated days</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Status *</label>
+            <select name="is_available" class="form-control">
+              <option value="1" selected>Available for Booking</option>
+              <option value="0">Unavailable</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Start Time *</label>
+            <input type="time" name="consultation_start" class="form-control" required value="09:00" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Time *</label>
+            <input type="time" name="consultation_end" class="form-control" required value="17:00" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Slot Duration (minutes) *</label>
+          <input type="number" name="slot_duration" class="form-control" required value="20" min="5" max="120" />
+          <p class="form-hint">Max 5 appointments per hour enforced automatically</p>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Doctor</button>
+      </form>
+    </div>
+
+    <!-- Doctor List -->
+    <div class="card" style="padding:0;">
+      <div class="card-header" style="padding:1.25rem 1.5rem; margin:0;">
+        <h2 class="card-title">All Doctors ({{ doctors|length }})</h2>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Hospital</th>
+              <th>Availability</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in doctors %}
+            <tr>
+              <td>
+                <strong>{{ d.name }}</strong>
+                <div class="text-muted text-small">{{ d.specialization }}</div>
+              </td>
+              <td>
+                <div>{{ d.hospital_name }}</div>
+                <div class="text-muted text-small">{{ d.dept_name }}</div>
+              </td>
+              <td>
+                <div>
+                  {% if d.is_available %}
+                    <span class="badge badge-success">&#10003; Available</span>
+                  {% else %}
+                    <span class="badge badge-danger">&#10007; Unavailable</span>
+                  {% endif %}
+                </div>
+                <div class="text-muted text-small mt-1">
+                  {{ d.availability or 'All days' }} ({{ d.consultation_start }} - {{ d.consultation_end }})
+                </div>
+              </td>
+              <td>
+                <div style="display:flex; flex-direction:column; gap:0.35rem;">
+                  <!-- Fast Toggle Button (Feature B) -->
+                  <form method="POST" action="{{ url_for('toggle_doctor_status', doctor_id=d.doctor_id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" class="btn btn-sm {% if d.is_available %}btn-outline{% else %}btn-success{% endif %}"
+                            style="width:100%; font-size:0.75rem; padding:0.25rem 0.5rem;"
+                            title="Toggle between Available and Unavailable without canceling existing bookings">
+                      {% if d.is_available %}&#9888; Set Unavailable{% else %}&#10003; Set Available{% endif %}
+                    </button>
+                  </form>
+
+                  <div style="display:flex; gap:0.25rem;">
+                    <a href="{{ url_for('edit_doctor', doctor_id=d.doctor_id) }}"
+                       class="btn btn-warning btn-sm" style="flex:1; text-align:center;">Edit</a>
+                    <a href="{{ url_for('delete_doctor', doctor_id=d.doctor_id) }}"
+                       class="btn btn-danger btn-sm" style="flex:1; text-align:center;">Delete</a>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <h1>&#128196; My Dashboard</h1>
+    <p>Welcome back, {{ session.get('patient_name', 'Patient') }}!</p>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container">
+    <div class="layout-sidebar">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <nav class="sidebar-nav">
+          <a href="{{ url_for('patient_dashboard') }}" class="active">&#128196; Dashboard</a>
+          <a href="{{ url_for('profile') }}">&#128100; My Profile</a>
+          <a href="{{ url_for('appointments') }}">&#128197; Upcoming</a>
+          <a href="{{ url_for('appointment_history') }}">&#128200; History</a>
+          <a href="{{ url_for('feedback') }}">&#11088; Feedback</a>
+          <a href="{{ url_for('book_appointment') }}">&#43; Book Appointment</a>
+          <a href="{{ url_for('logout') }}" style="color:var(--danger);">&#128682; Logout</a>
+        </nav>
+      </aside>
+
+      <!-- Main -->
+      <div>
+        <!-- Quick Stats -->
+        <div class="stat-cards mb-3">
+          <div class="stat-card">
+            <div class="stat-card-icon icon-blue">&#128197;</div>
+            <div>
+              <div class="stat-card-value">{{ upcoming|length }}</div>
+              <div class="stat-card-label">Upcoming Appointments</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon icon-teal">&#128200;</div>
+            <div>
+              <div class="stat-card-value">{{ recent|length }}</div>
+              <div class="stat-card-label">Recent Appointments</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon icon-green">&#10003;</div>
+            <div>
+              <div class="stat-card-value">&#128275;</div>
+              <div class="stat-card-label">Secure Account</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Active Appointment Live Queue Widget -->
+        {% if today_appt %}
+        <div class="card mb-3" style="border: 2px solid var(--primary, #0284c7); background: #f0f9ff; padding:1.25rem;">
+          <div class="d-flex justify-between align-center" style="flex-wrap:wrap; gap:0.75rem;">
+            <div>
+              <div style="font-size:0.8rem; text-transform:uppercase; font-weight:700; color:#0369a1; letter-spacing:0.5px;">
+                &#9679; Today's Appointment &bull; Live Hospital Queue
+              </div>
+              <h3 style="margin:0.25rem 0 0.5rem 0; font-size:1.2rem;">
+                {{ today_appt.hospital_name }} &mdash; {{ today_appt.doctor_name }}
+              </h3>
+              <p style="margin:0; color:#334155; font-size:0.9rem;">
+                &#127915; <strong>Hospital Token #{{ today_appt.token_number }}</strong> &bull;
+                Time: <strong>{{ today_appt.appointment_time }}</strong> &bull;
+                Status:
+                <span class="badge {% if today_appt.queue_status == 'Serving' %}badge-info{% elif today_appt.queue_status == 'Waiting' %}badge-warning{% elif today_appt.queue_status == 'Completed' %}badge-success{% else %}badge-danger{% endif %}">
+                  {{ today_appt.queue_status or today_appt.token_status }}
+                </span>
+              </p>
+            </div>
+            <div>
+              <a href="{{ url_for('queue', appointment_id=today_appt.appointment_id) }}" class="btn btn-primary btn-lg" style="box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.3);">
+                &#128247; View Live Queue (Auto-refresh) &#8594;
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Upcoming Appointments -->
+        <div class="card mb-3">
+          <div class="card-header d-flex justify-between align-center">
+            <h2 class="card-title">Upcoming Appointments</h2>
+            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-sm">+ Book New</a>
+          </div>
+          {% if upcoming %}
+            {% for a in upcoming %}
+            <div class="appt-card">
+              <div class="appt-info">
+                <h3>{{ a.doctor_name }} &mdash; {{ a.hospital_name }}</h3>
+                <p>&#128197; {{ a.appointment_date }} &nbsp;&#8226;&nbsp; &#128336; {{ a.appointment_time }}</p>
+                {% if a.token_number %}
+                  <p>&#127915; Hospital Token #{{ a.token_number }} &nbsp;
+                    <span class="badge {% if a.queue_status == 'Serving' %}badge-info{% elif a.queue_status == 'Waiting' %}badge-warning{% elif a.queue_status == 'Completed' %}badge-success{% else %}badge-secondary{% endif %}">
+                      {{ a.queue_status or a.token_status }}
+                    </span>
+                  </p>
+                {% endif %}
+              </div>
+              <div class="appt-actions">
+                {% if a.token_number %}
+                  <a href="{{ url_for('queue', appointment_id=a.appointment_id) }}"
+                     class="btn btn-teal btn-sm" title="Hospital-wise Common Live Queue">&#128247; Live Queue</a>
+                {% endif %}
+                <a href="{{ url_for('token', appointment_id=a.appointment_id) }}"
+                   class="btn btn-outline btn-sm">&#127915; Token</a>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-icon">&#128197;</div>
+              <h3>No upcoming appointments</h3>
+              <p><a href="{{ url_for('book_appointment') }}">Book your first appointment</a></p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Recent History -->
+        <div class="card">
+          <div class="card-header d-flex justify-between align-center">
+            <h2 class="card-title">Recent History</h2>
+            <a href="{{ url_for('appointment_history') }}" class="btn btn-outline btn-sm">View All</a>
+          </div>
+          {% if recent %}
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Doctor</th>
+                  <th>Hospital</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in recent %}
+                <tr>
+                  <td>{{ a.doctor_name }}</td>
+                  <td>{{ a.hospital_name }}</td>
+                  <td>{{ a.appointment_date }}</td>
+                  <td>
+                    {% if a.status == 'Scheduled' %}<span class="badge badge-info">Scheduled</span>
+                    {% elif a.status == 'Completed' %}<span class="badge badge-success">Completed</span>
+                    {% else %}<span class="badge badge-danger">Cancelled</span>{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+            <p class="text-muted text-center" style="padding:1rem;">No appointments yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

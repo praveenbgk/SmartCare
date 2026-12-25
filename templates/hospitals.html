@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Hospitals{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <h1>&#127973; Find a Hospital</h1>
+    <p>Browse our network of trusted hospitals.</p>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container">
+
+    <!-- Search -->
+    <form method="get" action="{{ url_for('hospitals') }}" class="search-bar">
+      <input type="text" name="q" class="form-control"
+             placeholder="Search by name or city..." value="{{ search }}" />
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if search %}
+        <a href="{{ url_for('hospitals') }}" class="btn btn-outline">Clear</a>
+      {% endif %}
+    </form>
+
+    {% if search %}
+      <p class="text-muted mb-2">Showing results for "<strong>{{ search }}</strong>"</p>
+    {% endif %}
+
+    {% if hospitals %}
+    <div class="grid-3">
+      {% for h in hospitals %}
+      <div class="hospital-card">
+        <div class="card-img-top">&#127973;</div>
+        <div class="card-body">
+          <div class="card-name">{{ h.name }}</div>
+          <div class="card-sub">&#128205; {{ h.city }}</div>
+          {% if h.phone %}<div class="card-sub">&#128222; {{ h.phone }}</div>{% endif %}
+          {% if h.email %}<div class="card-sub">&#128231; {{ h.email }}</div>{% endif %}
+          {% if h.description %}
+            <p class="text-small text-muted mt-1" style="display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+              {{ h.description }}
+            </p>
+          {% endif %}
+          <a href="{{ url_for('hospital_details', hospital_id=h.hospital_id) }}"
+             class="btn btn-primary btn-sm mt-2">View Details</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">&#127973;</div>
+        <h3>No hospitals found</h3>
+        <p>Try a different search term.</p>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

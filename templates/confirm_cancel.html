@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Cancellation — SmartCare{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('patient_dashboard') }}">Dashboard</a>
+      <span>&rsaquo;</span>
+      <a href="{{ url_for('appointments') }}">Appointments</a>
+      <span>&rsaquo;</span> Cancel Appointment
+    </div>
+    <h1>&#9888; Cancel Appointment Confirmation</h1>
+    <p>Please review your appointment details before confirming cancellation.</p>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container" style="max-width:600px;">
+    <div class="card" style="border-top:4px solid var(--danger, #ef4444);">
+      <div class="card-header">
+        <h2 class="card-title" style="color:var(--danger, #ef4444); font-size:1.25rem;">
+          &#9888; Are you sure you want to cancel this appointment?
+        </h2>
+      </div>
+
+      <div style="background:#fef2f2; border:1px solid #fee2e2; border-radius:6px; padding:1rem; margin:1rem 0;">
+        <p style="margin:0 0 0.5rem 0; font-size:1rem; font-weight:600; color:#991b1b;">
+          {{ appt.doctor_name }} &mdash; {{ appt.hospital_name }}
+        </p>
+        <p style="margin:0 0 0.25rem 0; color:#4b5563;">
+          &#128197; <strong>Date:</strong> {{ appt.appointment_date }} &nbsp;&bull;&nbsp;
+          &#128336; <strong>Time:</strong> {{ appt.appointment_time }}
+        </p>
+        {% if appt.token_number %}
+        <p style="margin:0; color:#4b5563;">
+          &#127915; <strong>Hospital Token:</strong> #{{ appt.token_number }}
+        </p>
+        {% endif %}
+      </div>
+
+      <p class="text-muted text-small" style="margin-bottom:1.5rem;">
+        Cancelling this appointment will release your time slot and cancel your position in the live queue. This action cannot be reversed.
+      </p>
+
+      <form method="POST" action="{{ url_for('cancel_appointment', appointment_id=appt.appointment_id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+        <div class="d-flex gap-1" style="flex-wrap:wrap;">
+          <button type="submit" class="btn btn-danger btn-lg">
+            &#10007; Yes, Cancel This Appointment
+          </button>
+          <a href="{{ url_for('appointments') }}" class="btn btn-outline btn-lg">
+            &#8592; No, Keep My Appointment
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

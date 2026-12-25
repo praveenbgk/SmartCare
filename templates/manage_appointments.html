@@ -1,0 +1,66 @@
+{% extends 'admin_base.html' %}
+{% block title %}Manage Appointments{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 style="font-size:1.5rem; margin-bottom:1.5rem;">&#128197; Manage Appointments</h1>
+
+  {% if appointments %}
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Hospital</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Token</th>
+            <th>Status</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td>{{ a.appointment_id }}</td>
+            <td>{{ a.patient_name }}</td>
+            <td>{{ a.doctor_name }}</td>
+            <td>{{ a.hospital_name }}</td>
+            <td>{{ a.appointment_date }}</td>
+            <td>{{ a.appointment_time }}</td>
+            <td>{% if a.token_number %}<span class="badge badge-primary">#{{ a.token_number }}</span>{% else %}—{% endif %}</td>
+            <td>
+              {% if a.status == 'Scheduled' %}<span class="badge badge-info">Scheduled</span>
+              {% elif a.status == 'Completed' %}<span class="badge badge-success">Completed</span>
+              {% else %}<span class="badge badge-danger">Cancelled</span>{% endif %}
+            </td>
+            <td>
+              <form method="POST"
+                    action="{{ url_for('update_appointment_status', appointment_id=a.appointment_id) }}"
+                    style="display:flex; gap:0.3rem; align-items:center;">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+                <select name="status" class="form-control" style="width:auto; padding:0.3rem 0.5rem; font-size:0.82rem;">
+                  <option value="Scheduled" {% if a.status=='Scheduled' %}selected{% endif %}>Scheduled</option>
+                  <option value="Completed" {% if a.status=='Completed' %}selected{% endif %}>Completed</option>
+                  <option value="Cancelled" {% if a.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">&#10003;</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+    <div class="empty-state card">
+      <div class="empty-icon">&#128197;</div>
+      <h3>No appointments yet</h3>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment — Specific Doctor Booking{% endblock %}
+
+{% block content %}
+<div class="page-title-bar">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('patient_dashboard') }}">Dashboard</a>
+      <span>&rsaquo;</span>
+      <a href="{{ url_for('doctors') }}">Doctors</a>
+      <span>&rsaquo;</span> Book Appointment
+    </div>
+    <h1>&#128197; Specific Doctor Appointment Booking</h1>
+    <p>Select your hospital, department, specific doctor, and available time slot (maximum 5 appointments per hour).</p>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="container" style="max-width:760px;">
+    <div class="card">
+
+      <!-- Step 1: Specific Doctor Selection & Server-Side Filtering (Pure HTML) -->
+      <div class="card-header" style="padding-bottom:0.75rem; border-bottom:1px solid var(--gray-100, #e2e8f0);">
+        <h2 class="card-title" style="font-size:1.25rem;">Step 1 &mdash; Select Doctor &amp; Consultation Date</h2>
+      </div>
+
+      <form method="GET" action="{{ url_for('book_appointment') }}" style="margin-top:1.25rem;">
+        <div class="grid-2">
+          <!-- Hospital Filter -->
+          <div class="form-group">
+            <label class="form-label" for="filter_hospital">&#127973; 1. Hospital (Optional Filter)</label>
+            <select id="filter_hospital" name="hospital_id" class="form-control">
+              <option value="">-- All Hospitals --</option>
+              {% for h in hospitals %}
+              <option value="{{ h.hospital_id }}"
+                {% if sel_hospital_id and sel_hospital_id == h.hospital_id|string %}selected{% endif %}>
+                {{ h.name }} {% if h.city %}({{ h.city }}){% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Department Filter -->
+          <div class="form-group">
+            <label class="form-label" for="filter_department">&#127970; 2. Department (Optional Filter)</label>
+            <select id="filter_department" name="department_id" class="form-control">
+              <option value="">-- All Departments --</option>
+              {% for d in departments %}
+              <option value="{{ d.department_id }}"
+                {% if sel_department_id and sel_department_id == d.department_id|string %}selected{% endif %}>
+                {{ d.name }} ({{ d.hospital_name }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Doctor Selection -->
+        <div class="form-group">
+          <label class="form-label" for="sel_doctor">&#128084; 3. Specific Doctor *</label>
+          <select id="sel_doctor" name="doctor_id" class="form-control" required>
+            <option value="">-- Choose a doctor --</option>
+            {% for doc in doctors %}
+            <option value="{{ doc.doctor_id }}"
+              {% if (selected_doctor and selected_doctor.doctor_id == doc.doctor_id) or (sel_doctor_id and sel_doctor_id == doc.doctor_id|string) %}selected{% endif %}>
+              {{ doc.name }} &mdash; {{ doc.specialization }} ({{ doc.hospital_name }})
+              {% if not doc.is_available %} [UNAVAILABLE]{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Appointment Date Picker -->
+        <div class="form-group">
+          <label class="form-label" for="appt_date_pick">&#128197; 4. Appointment Date *</label>
+          <input type="date" id="appt_date_pick" name="appointment_date" class="form-control"
+                 min="{{ today }}"
+                 value="{{ sel_date or today }}" required />
+          <p class="form-hint">Appointments cannot be booked in the past.</p>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; margin-top:1rem; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-teal">
+            Load Doctor Details &amp; Available Slots &#8594;
+          </button>
+          <a href="{{ url_for('book_appointment') }}" class="btn btn-outline">Reset Filter</a>
+        </div>
+      </form>
+
+      <!-- Doctor Profile Summary Card (Rendered via Flask Server-Side Template) -->
+      {% if selected_doctor %}
+      <div class="card mt-3" style="background:#f8fafc; border:1px solid #e2e8f0;">
+        <div class="d-flex justify-between align-center" style="flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h3 style="margin:0 0 0.25rem 0; font-size:1.15rem;">
+              {{ selected_doctor.name }}
+            </h3>
+            <p class="text-muted text-small" style="margin:0;">
+              {{ selected_doctor.specialization }} &bull; {{ selected_doctor.dept_name }} &bull; {{ selected_doctor.hospital_name }}
+            </p>
+          </div>
+          <div>
+            {% if selected_doctor.is_available %}
+              <span class="badge badge-success">&#10003; Available for Appointments</span>
+            {% else %}
+              <span class="badge badge-danger">&#10007; Currently Unavailable</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:0.75rem; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #e2e8f0; font-size:0.875rem;">
+          <div>
+            <span class="text-muted">&#128197; Working Days:</span><br />
+            <strong>{{ selected_doctor.availability or 'All Days' }}</strong>
+          </div>
+          <div>
+            <span class="text-muted">&#128336; Hours:</span><br />
+            <strong>{{ selected_doctor.consultation_start }} &ndash; {{ selected_doctor.consultation_end }} ({{ selected_doctor.slot_duration }} min)</strong>
+          </div>
+          <div>
+            <span class="text-muted">&#9201; Max Capacity:</span><br />
+            <strong style="color:var(--primary, #0284c7);">5 Appointments / Hour</strong>
+          </div>
+        </div>
+
+        {% if not selected_doctor.is_available %}
+        <div class="alert alert-danger mt-2" style="margin-bottom:0;">
+          &#9888; <strong>Doctor Unavailable:</strong> This doctor is currently marked as unavailable for new bookings. Please select an available doctor above.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Step 2: Time Slot Selection & Confirmation (Pure HTML Form) -->
+      {% if selected_doctor.is_available %}
+      <div style="border-top:1px solid var(--gray-100, #e2e8f0); margin-top:1.75rem; padding-top:1.5rem;">
+        <div class="card-header" style="padding-bottom:0.75rem;">
+          <h2 class="card-title" style="font-size:1.25rem;">Step 2 &mdash; Choose a Time Slot &amp; Confirm</h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('book_appointment') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="doctor_id" value="{{ selected_doctor.doctor_id }}" />
+          <input type="hidden" name="appointment_date" value="{{ sel_date or today }}" />
+
+          <div class="form-group">
+            <label class="form-label" for="appointment_time">&#128336; Available Time Slots *</label>
+            <select id="appointment_time" name="appointment_time" class="form-control" required style="font-size:1rem; padding:0.6rem;">
+              <option value="">-- Select a consultation slot --</option>
+              {% if detailed_slots %}
+                {% for slot in detailed_slots %}
+                  <option value="{{ slot.time }}"
+                    {% if not slot.is_available %}disabled style="color:#94a3b8;"{% endif %}>
+                    {{ slot.time }} &mdash; {{ slot.status_label }}
+                  </option>
+                {% endfor %}
+              {% endif %}
+            </select>
+            <p class="form-hint">
+              &#128161; Slots showing "Full (Max 5/hr)" have reached the hourly capacity limit. Cancelled appointments free up slots automatically.
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reason">&#128221; Reason for Visit (Optional)</label>
+            <textarea id="reason" name="reason" class="form-control" rows="3"
+                      placeholder="Briefly describe symptoms, follow-up reason, or concerns..."></textarea>
+          </div>
+
+          <div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+              Confirm Appointment &amp; Generate Token &#10003;
+            </button>
+          </div>
+        </form>
+      </div>
+      {% endif %}
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

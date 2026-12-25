@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="page-wrapper" style="display:flex; align-items:center; justify-content:center; min-height:calc(100vh - 152px);">
+  <div style="width:100%; max-width:400px;">
+    <div class="card">
+      <div class="text-center mb-3">
+        <div style="font-size:2.5rem; margin-bottom:0.5rem;">&#128274;</div>
+        <h1 style="font-size:1.5rem;">Welcome Back</h1>
+        <p class="text-muted text-small">Log in to manage your appointments.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control"
+                 required placeholder="you@email.com" autofocus />
+        </div>
+
+        <div class="form-group">
+          <div class="d-flex justify-between align-center" style="margin-bottom:0.35rem;">
+            <label class="form-label" for="password" style="margin-bottom:0;">Password</label>
+            <a href="{{ url_for('forgot_password') }}" class="text-small" style="text-decoration:none;">Forgot Password?</a>
+          </div>
+          <input type="password" id="password" name="password" class="form-control"
+                 required placeholder="Your password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg mt-2">Log In</button>
+      </form>
+
+      <p class="text-center text-muted text-small mt-2">
+        Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
